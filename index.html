@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduGalp 3D</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#050508}
+#cv{position:fixed;inset:0;z-index:0}
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:'Space Grotesk',sans-serif}
+
+/* slide content */
+.slide-content{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s;
+}
+.slide-content.active{opacity:1}
+
+/* eyebrow */
+.eyebrow{
+  position:absolute;top:38px;left:54px;
+  font-size:11px;letter-spacing:4px;
+  color:rgba(255,107,0,.7);text-transform:uppercase;font-weight:600;
+}
+/* logo top right */
+.logo-mark{
+  position:absolute;top:30px;right:44px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28px;letter-spacing:3px;color:#FF6B00;
+}
+
+/* main headline */
+.headline{
+  position:absolute;
+  font-family:'Bebas Neue',sans-serif;
+  color:#fff;line-height:.95;
+  letter-spacing:1px;
+  text-shadow:0 0 80px rgba(255,107,0,.3);
+}
+
+/* sub text */
+.subtext{
+  position:absolute;
+  color:rgba(255,255,255,.55);
+  line-height:1.7;font-weight:400;
+  font-size:15px;max-width:380px;
+}
+
+/* counting number */
+.count-num{
+  font-family:'Bebas Neue',sans-serif;
+  color:#FF6B00;
+  text-shadow:0 0 60px rgba(255,107,0,.6);
+  line-height:1;
+}
+.count-label{
+  font-size:12px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.4);margin-top:4px;font-weight:500;
+}
+
+/* stat block */
+.stat-cluster{
+  position:absolute;
+  display:flex;gap:32px;
+}
+.stat-item{text-align:center}
+
+/* theme grid */
+.theme-grid{
+  position:absolute;
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+}
+.theme-card{
+  background:rgba(255,107,0,.06);
+  border:1px solid rgba(255,107,0,.2);
+  border-radius:16px;padding:20px 22px;
+  transition:border-color .3s,background .3s;
+  cursor:default;
+}
+.theme-card:hover{background:rgba(255,107,0,.12);border-color:rgba(255,107,0,.5)}
+.tc-num{font-size:10px;letter-spacing:3px;color:#FF6B00;font-weight:700;margin-bottom:6px}
+.tc-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.tc-desc{font-size:12px;color:rgba(255,255,255,.45);line-height:1.5}
+
+/* phase list */
+.phase-list{position:absolute;display:flex;flex-direction:column;gap:10px}
+.phase-row{
+  display:flex;align-items:center;gap:16px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;padding:14px 20px;
+  transition:all .3s;cursor:default;
+}
+.phase-row:hover{background:rgba(255,107,0,.08);border-color:rgba(255,107,0,.3);transform:translateX(6px)}
+.phase-dot{
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,107,0,.15);border:1px solid #FF6B00;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#FF6B00;flex-shrink:0;
+}
+.phase-name{font-size:14px;font-weight:600;color:#fff}
+.phase-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+
+/* budget */
+.budget-list{position:absolute;width:320px}
+.budget-total-display{margin-bottom:24px}
+.bt-eur{font-family:'Bebas Neue',sans-serif;font-size:72px;color:#FF6B00;line-height:1;text-shadow:0 0 60px rgba(255,107,0,.5)}
+.bt-mzn{font-size:14px;color:rgba(255,255,255,.35);margin-top:2px;letter-spacing:1px}
+.bitem{margin-bottom:12px}
+.bi-header{display:flex;justify-content:space-between;margin-bottom:5px}
+.bi-name{font-size:12px;color:rgba(255,255,255,.6);font-weight:500}
+.bi-val{font-size:12px;font-weight:700;color:#FF6B00}
+.bi-track{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.bi-fill{height:100%;background:linear-gradient(90deg,#FF6B00,#FF9500);border-radius:2px;width:0;transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+
+/* result cards */
+.result-list{position:absolute;display:flex;flex-direction:column;gap:14px}
+.result-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:18px 22px;
+  display:flex;gap:16px;align-items:flex-start;
+  transition:all .3s;cursor:default;
+}
+.result-card:hover{background:rgba(255,107,0,.07);border-color:rgba(255,107,0,.3);transform:translateX(6px)}
+.rc-icon-wrap{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.3);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.rc-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.rc-desc{font-size:12px;color:rgba(255,255,255,.45);line-height:1.5}
+
+/* PROGRESS + NAV */
+#progress-bar{position:absolute;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.07)}
+#progress-fill{height:100%;background:#FF6B00;transition:width .5s ease;width:14.28%}
+
+#nav{
+  position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;
+  background:rgba(5,5,12,.85);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:60px;padding:10px 22px;
+  pointer-events:all;backdrop-filter:blur(20px);
+}
+.nbtn{
+  width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);
+  background:transparent;color:#fff;cursor:pointer;font-size:15px;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.nbtn:hover{background:#FF6B00;border-color:#FF6B00}
+.nbtn:disabled{opacity:.25;cursor:not-allowed}
+.nbtn:disabled:hover{background:transparent;border-color:rgba(255,255,255,.15)}
+.ndot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,.2);cursor:pointer;transition:all .3s;pointer-events:all;
+}
+.ndot.on{background:#FF6B00;transform:scale(1.5)}
+#nctr{font-size:12px;font-weight:600;color:rgba(255,255,255,.3);min-width:42px;text-align:center}
+
+#kbhint{position:absolute;bottom:34px;right:36px;font-size:11px;color:rgba(255,255,255,.15)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui">
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+
+  <!-- SLIDE 1: COVER -->
+  <div class="slide-content active" id="s0">
+    <div class="eyebrow">GALP · MOZAMBIQUE · 2025</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(80px,12vw,160px);bottom:160px;left:50px">EDU<br>GALP</div>
+    <div class="subtext" style="bottom:90px;left:54px">Formação para o Futuro — educação para a<br>sustentabilidade nas escolas de Moçambique.</div>
+  </div>
+
+  <!-- SLIDE 2: CONTEXTUALIZAÇÃO -->
+  <div class="slide-content" id="s1">
+    <div class="eyebrow">CONTEXTUALIZAÇÃO</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(48px,6vw,90px);bottom:260px;left:54px">O FUTURO<br>COMEÇA HOJE</div>
+    <div class="subtext" style="bottom:180px;left:54px">Os jovens são os agentes de mudança de amanhã.</div>
+    <div class="stat-cluster" style="bottom:60px;left:54px">
+      <div class="stat-item"><div class="count-num" style="font-size:80px" data-target="4">0</div><div class="count-label">Escolas</div></div>
+      <div class="stat-item"><div class="count-num" style="font-size:80px" data-target="480">0</div><div class="count-label">Estudantes</div></div>
+      <div class="stat-item"><div class="count-num" style="font-size:80px" data-target="5">0</div><div class="count-label">Fases</div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: OBJETIVOS -->
+  <div class="slide-content" id="s2">
+    <div class="eyebrow">OBJETIVOS</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(40px,5vw,72px);top:90px;left:54px">4 TEMAS DE<br>SUSTENTABILIDADE</div>
+    <div class="theme-grid" style="top:230px;left:54px;width:520px">
+      <div class="theme-card"><div class="tc-num">01</div><div class="tc-title">Gestão de Resíduos</div><div class="tc-desc">Reciclagem, redução e reutilização no dia a dia.</div></div>
+      <div class="theme-card"><div class="tc-num">02</div><div class="tc-title">Carvão vs Gás</div><div class="tc-desc">Impacto ambiental e vantagens do gás natural.</div></div>
+      <div class="theme-card"><div class="tc-num">03</div><div class="tc-title">Energias Renováveis</div><div class="tc-desc">Solar, eólica e fontes limpas.</div></div>
+      <div class="theme-card"><div class="tc-num">04</div><div class="tc-title">Consumo de Água</div><div class="tc-desc">Preservação dos recursos hídricos.</div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: METODOLOGIA -->
+  <div class="slide-content" id="s3">
+    <div class="eyebrow">METODOLOGIA</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(38px,5vw,68px);top:85px;left:54px">JORNADA EM<br>5 FASES</div>
+    <div class="phase-list" style="top:220px;left:54px;width:500px">
+      <div class="phase-row"><div class="phase-dot">01</div><div><div class="phase-name">Desenvolvimento da App</div><div class="phase-sub">App EduGalp interativa para quizzes</div></div></div>
+      <div class="phase-row"><div class="phase-dot">02</div><div><div class="phase-name">Preparação dos Conteúdos</div><div class="phase-sub">Materiais alinhados aos 4 temas</div></div></div>
+      <div class="phase-row"><div class="phase-dot">03</div><div><div class="phase-name">Sessões de Workshops</div><div class="phase-sub">Presencial nas 4 escolas</div></div></div>
+      <div class="phase-row"><div class="phase-dot">04</div><div><div class="phase-name">Quizzes via App</div><div class="phase-sub">Avaliação dos conhecimentos</div></div></div>
+      <div class="phase-row"><div class="phase-dot">05</div><div><div class="phase-name">Certificados Digitais</div><div class="phase-sub">Para todos os concluintes</div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: METAS -->
+  <div class="slide-content" id="s4">
+    <div class="eyebrow">METAS</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(40px,5vw,72px);top:85px;left:54px">ALCANCE DO<br>PROGRAMA</div>
+    <div class="stat-cluster" style="top:240px;left:54px;flex-wrap:wrap;gap:24px;max-width:600px">
+      <div class="stat-item" style="background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.2);border-radius:20px;padding:28px 36px">
+        <div class="count-num" style="font-size:88px" data-target="4">0</div><div class="count-label">Escolas Participantes</div>
+      </div>
+      <div class="stat-item" style="background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.2);border-radius:20px;padding:28px 36px">
+        <div class="count-num" style="font-size:88px" data-target="472">0</div><div class="count-label">Estudantes Alcançados</div>
+      </div>
+      <div class="stat-item" style="background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.2);border-radius:20px;padding:28px 36px">
+        <div class="count-num" style="font-size:88px" data-target="2">0</div><div class="count-label">Sessões por Escola</div>
+      </div>
+      <div class="stat-item" style="background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.2);border-radius:20px;padding:28px 36px">
+        <div class="count-num" style="font-size:88px" data-target="109">0</div><div class="count-label">Alunos por Sessão</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: RESULTADOS -->
+  <div class="slide-content" id="s5">
+    <div class="eyebrow">RESULTADOS ESPERADOS</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(38px,4.5vw,66px);top:85px;left:54px">O IMPACTO QUE<br>QUEREMOS CRIAR</div>
+    <div class="result-list" style="top:230px;left:54px;width:500px">
+      <div class="result-card"><div class="rc-icon-wrap">🎓</div><div><div class="rc-title">Futuros Colaboradores</div><div class="rc-desc">Jovens com base em sustentabilidade, prontos para integrar a Galp com visão consciente.</div></div></div>
+      <div class="result-card"><div class="rc-icon-wrap">🌱</div><div><div class="rc-title">Comunidade Escolar</div><div class="rc-desc">Maior envolvimento das escolas, criando um efeito multiplicador sustentável.</div></div></div>
+      <div class="result-card"><div class="rc-icon-wrap">🔥</div><div><div class="rc-title">Crescimento de Mercado</div><div class="rc-desc">Posicionamento da Galp como líder em sustentabilidade juvenil em Moçambique.</div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: ORÇAMENTO -->
+  <div class="slide-content" id="s6">
+    <div class="eyebrow">ORÇAMENTO ANUAL</div>
+    <div class="logo-mark">GALP</div>
+    <div class="headline" style="font-size:clamp(38px,5vw,68px);top:85px;left:54px">INVESTIMENTO</div>
+    <div class="budget-list" style="top:190px;left:54px">
+      <div class="budget-total-display">
+        <div class="bt-eur">€ 4.200</div>
+        <div class="bt-mzn">336.000 MZN / ano</div>
+      </div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">☕ Coffee Break</span><span class="bi-val">€ 1.550</span></div><div class="bi-track"><div class="bi-fill" data-w="37"></div></div></div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">🖥️ Equipamento Técnico</span><span class="bi-val">€ 950</span></div><div class="bi-track"><div class="bi-fill" data-w="23"></div></div></div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">📱 Desenvolvimento App</span><span class="bi-val">€ 700</span></div><div class="bi-track"><div class="bi-fill" data-w="17"></div></div></div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">🏆 Kit de Premiação</span><span class="bi-val">€ 500</span></div><div class="bi-track"><div class="bi-fill" data-w="12"></div></div></div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">🚗 Deslocação</span><span class="bi-val">€ 250</span></div><div class="bi-track"><div class="bi-fill" data-w="6"></div></div></div>
+      <div class="bitem"><div class="bi-header"><span class="bi-name">📣 Comunicação / Marketing</span><span class="bi-val">€ 200</span></div><div class="bi-track"><div class="bi-fill" data-w="5"></div></div></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div id="nav">
+    <button class="nbtn" id="prevBtn" onclick="prev()" disabled>&#8592;</button>
+    <div id="dotswrap"></div>
+    <span id="nctr">1 / 7</span>
+    <button class="nbtn" id="nextBtn" onclick="next()">&#8594;</button>
+  </div>
+  <div id="kbhint">← → navegar</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════
+// THREE.JS SCENE
+// ═══════════════════════════════════════════
+const W=window.innerWidth,H=window.innerHeight;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,alpha:false});
+renderer.setSize(W,H);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x050508,1);
+renderer.shadowMap.enabled=true;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.3;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x050508,0.022);
+
+const camera=new THREE.PerspectiveCamera(60,W/H,0.1,300);
+camera.position.set(0,0,18);
+
+// LIGHTS
+const amb=new THREE.AmbientLight(0x334466,1);scene.add(amb);
+const key=new THREE.DirectionalLight(0xffffff,2.5);
+key.position.set(8,12,8);key.castShadow=true;scene.add(key);
+const rim=new THREE.PointLight(0xFF6B00,6,30);rim.position.set(-8,4,-4);scene.add(rim);
+const fill=new THREE.PointLight(0x4466ff,3,25);fill.position.set(8,-4,6);scene.add(fill);
+const back=new THREE.PointLight(0xFF9500,4,20);back.position.set(0,-6,-8);scene.add(back);
+
+// ═══════════════════════════════════════════
+// SLIDE SCENE OBJECTS
+// ═══════════════════════════════════════════
+const ORANGE=0xFF6B00, DARK=0x050508;
+const mats={
+  orange:new THREE.MeshStandardMaterial({color:ORANGE,roughness:0.2,metalness:0.8,emissive:0xFF4400,emissiveIntensity:0.15}),
+  orangeGlass:new THREE.MeshStandardMaterial({color:0xFF8C00,roughness:0.05,metalness:0.9,transparent:true,opacity:0.85}),
+  white:new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.3,metalness:0.5}),
+  dark:new THREE.MeshStandardMaterial({color:0x0d0d1a,roughness:0.8,metalness:0.1}),
+  glow:new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:1.5,roughness:0.1}),
+  glass:new THREE.MeshStandardMaterial({color:0x8899ff,roughness:0.05,metalness:0.9,transparent:true,opacity:0.5}),
+  green:new THREE.MeshStandardMaterial({color:0x00ff88,roughness:0.2,metalness:0.7,emissive:0x00aa44,emissiveIntensity:0.2}),
+  blue:new THREE.MeshStandardMaterial({color:0x0088ff,roughness:0.15,metalness:0.8,emissive:0x003388,emissiveIntensity:0.2}),
+};
+
+// Slide groups
+const slideGroups=[];
+for(let i=0;i<7;i++){const g=new THREE.Group();scene.add(g);slideGroups.push(g);}
+
+// ─── FLOOR GRID ───
+const gridGeo=new THREE.PlaneGeometry(80,80,40,40);
+const gridMat=new THREE.MeshStandardMaterial({color:0x111122,roughness:1,wireframe:false});
+const floorBase=new THREE.Mesh(gridGeo,gridMat);
+floorBase.rotation.x=-Math.PI/2;floorBase.position.y=-10;floorBase.receiveShadow=true;
+scene.add(floorBase);
+const grid=new THREE.GridHelper(80,50,0xFF6B00,0x1a1a33);
+grid.position.y=-10;grid.material.opacity=0.2;grid.material.transparent=true;
+scene.add(grid);
+
+// ─── UTILS ───
+function box(w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.castShadow=true;return m;}
+function sphere(r,mat,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(r,seg,seg),mat);m.castShadow=true;return m;}
+function cyl(rt,rb,h,seg,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.castShadow=true;return m;}
+function torus(r,tube,seg,tseg,mat){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tube,seg,tseg),mat);m.castShadow=true;return m;}
+function icosa(r,d,mat){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,d),mat);m.castShadow=true;return m;}
+function octa(r,mat){const m=new THREE.Mesh(new THREE.OctahedronGeometry(r),mat);m.castShadow=true;return m;}
+function cone(r,h,seg,mat){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),mat);m.castShadow=true;return m;}
+function rnd(a,b){return a+(b-a)*Math.random();}
+
+// ─── PARTICLES SYSTEM ───
+function makeParticles(count,spread,color,size){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(count*3);
+  const vel=[];
+  for(let i=0;i<count;i++){
+    pos[i*3]=rnd(-spread,spread);
+    pos[i*3+1]=rnd(-spread,spread);
+    pos[i*3+2]=rnd(-spread/2,spread/2);
+    vel.push({x:rnd(-.012,.012),y:rnd(-.008,.008),z:rnd(-.006,.006)});
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color,size,transparent:true,opacity:0.7,depthWrite:false});
+  const pts=new THREE.Points(geo,mat);
+  pts.userData.vel=vel;pts.userData.count=count;
+  return pts;
+}
+
+// Global particles
+const bgParticles=makeParticles(300,25,0xFF6B00,0.06);scene.add(bgParticles);
+const bgParticles2=makeParticles(200,30,0x4466ff,0.04);scene.add(bgParticles2);
+
+// ─── SLIDE 0: COVER ── big floating logo shapes ───
+(()=>{
+  const g=slideGroups[0];
+  // Giant icosahedron
+  const ico=icosa(3.5,1,new THREE.MeshStandardMaterial({color:ORANGE,roughness:0.1,metalness:0.9,wireframe:false,transparent:true,opacity:0.12}));
+  ico.position.set(5,0,-2);g.add(ico);ico.userData={rx:0.003,ry:0.005,rz:0.002};
+
+  const icoWire=icosa(3.52,1,new THREE.MeshStandardMaterial({color:ORANGE,wireframe:true,transparent:true,opacity:0.3}));
+  icoWire.position.copy(ico.position);g.add(icoWire);icoWire.userData={rx:0.003,ry:0.005,rz:0.002};
+
+  // Floating ring
+  const ring1=torus(2.2,0.04,16,80,mats.glow);
+  ring1.position.set(5,0,-2);ring1.rotation.x=Math.PI/3;g.add(ring1);ring1.userData={ry:0.008};
+
+  const ring2=torus(3.0,0.025,16,80,new THREE.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:0.7,transparent:true,opacity:0.5}));
+  ring2.position.set(5,0,-2);ring2.rotation.x=Math.PI/5;ring2.rotation.z=Math.PI/4;g.add(ring2);ring2.userData={ry:-0.006};
+
+  // Floating octahedra
+  for(let i=0;i<8;i++){
+    const o=octa(rnd(0.15,0.45),i%2===0?mats.orange:mats.orangeGlass);
+    o.position.set(rnd(-12,12),rnd(-6,6),rnd(-8,2));
+    g.add(o);o.userData={rx:rnd(.01,.03),ry:rnd(.01,.03),float:rnd(0,Math.PI*2),floatSpeed:rnd(.4,.8)};
+  }
+  // Galp G logo - torus knot
+  const logoShape=new THREE.Mesh(new THREE.TorusKnotGeometry(1.2,0.2,120,16,2,3),
+    new THREE.MeshStandardMaterial({color:ORANGE,roughness:0.1,metalness:0.95,emissive:0xFF4400,emissiveIntensity:0.3}));
+  logoShape.position.set(5.5,0.5,-2);g.add(logoShape);logoShape.userData={ry:0.012,rx:0.006};
+})();
+
+// ─── SLIDE 1: CONTEXT — stat spheres ───
+(()=>{
+  const g=slideGroups[1];
+  const data=[{val:4,pos:[-2.5,1,0],col:0xFF6B00},{val:480,pos:[0,2.5,0],col:0xFF9500},{val:5,pos:[2.5,1,0],col:0xFFB800}];
+  data.forEach((d,i)=>{
+    const mat=new THREE.MeshStandardMaterial({color:d.col,roughness:0.1,metalness:0.85,emissive:d.col,emissiveIntensity:0.1});
+    const s=sphere(1.0+i*0.3,mat);s.position.set(d.pos[0]*2.2+5,d.pos[1],d.pos[2]);
+    g.add(s);s.userData={ry:rnd(.005,.015),float:i*Math.PI*0.6,floatSpeed:0.6};
+    // Ring around each sphere
+    const r=torus(1.2+i*0.3,0.03,12,60,mats.glow);
+    r.position.copy(s.position);r.rotation.x=Math.PI/2;
+    g.add(r);r.userData={ry:0.02};
+    // Orbit dot
+    for(let j=0;j<6;j++){
+      const od=sphere(0.06,mats.orange);
+      od.userData={orbit:true,orbitR:1.3+i*0.3,orbitY:s.position.y,orbitX:s.position.x,orbitAngle:j*Math.PI/3,orbitSpeed:0.5+i*.1};
+      g.add(od);
+    }
+  });
+  // Background floating shapes
+  for(let i=0;i<12;i++){
+    const sh=i%3===0?icosa(rnd(.2,.5),0,mats.orangeGlass):box(rnd(.2,.4),rnd(.2,.4),rnd(.2,.4),mats.glass);
+    sh.position.set(rnd(-14,14),rnd(-7,7),rnd(-10,0));
+    g.add(sh);sh.userData={rx:rnd(.005,.02),ry:rnd(.005,.02),float:rnd(0,6.28),floatSpeed:rnd(.3,.8)};
+  }
+})();
+
+// ─── SLIDE 2: OBJECTIVES — 4 floating theme gems ───
+(()=>{
+  const g=slideGroups[2];
+  const cols=[0xFF6B00,0xFF9500,0xFFB800,0xFF4400];
+  const shapes=[
+    ()=>icosa(1.1,0,mats.orange),
+    ()=>new THREE.Mesh(new THREE.OctahedronGeometry(1.1),mats.orangeGlass),
+    ()=>new THREE.Mesh(new THREE.TetrahedronGeometry(1.2),mats.orange),
+    ()=>new THREE.Mesh(new THREE.DodecahedronGeometry(1.0,0),mats.orangeGlass),
+  ];
+  const positions=[[6,-2.5,2],[9,0,0],[6,2.5,2],[9,0,-2]];
+  positions.forEach((p,i)=>{
+    const mat=new THREE.MeshStandardMaterial({color:cols[i],roughness:0.1,metalness:0.9,emissive:cols[i],emissiveIntensity:0.15,transparent:true,opacity:0.9});
+    const geo=[new THREE.IcosahedronGeometry(1.1,0),new THREE.OctahedronGeometry(1.1),new THREE.TetrahedronGeometry(1.2),new THREE.DodecahedronGeometry(1.0,0)][i];
+    const s=new THREE.Mesh(geo,mat);s.castShadow=true;
+    s.position.set(p[0],p[1],p[2]);
+    g.add(s);s.userData={rx:rnd(.006,.015),ry:rnd(.008,.018),float:i*1.5,floatSpeed:0.5};
+    // Glow ring per gem
+    const rm=new THREE.MeshStandardMaterial({color:cols[i],emissive:cols[i],emissiveIntensity:0.8});
+    const r=torus(1.6,0.03,8,40,rm);
+    r.position.copy(s.position);r.rotation.x=Math.PI/2;g.add(r);r.userData={ry:0.015};
+    // Particle burst around each gem
+    const bp=makeParticles(30,2,cols[i],0.08);bp.position.set(p[0],p[1],p[2]);g.add(bp);
+  });
+  // Big backdrop ring
+  const bigR=torus(6,0.05,16,120,mats.glow);
+  bigR.position.set(7,0,-1);bigR.rotation.y=Math.PI/4;g.add(bigR);bigR.userData={rx:0.003,ry:0.006};
+})();
+
+// ─── SLIDE 3: METHODOLOGY — 5 orbit rings ───
+(()=>{
+  const g=slideGroups[3];
+  // Central sphere
+  const center=sphere(1.5,new THREE.MeshStandardMaterial({color:ORANGE,roughness:0.05,metalness:0.95,emissive:0xFF4400,emissiveIntensity:0.4}));
+  center.position.set(7,0,0);g.add(center);center.userData={ry:0.01,rx:0.005};
+  // 5 orbiting spheres with rings
+  for(let i=0;i<5;i++){
+    const angle=i*(Math.PI*2/5);
+    const r=3.5;
+    const orb=sphere(0.45,new THREE.MeshStandardMaterial({color:[0xFF6B00,0xFF8C00,0xFFAA00,0xFFCC00,0xFF5500][i],roughness:0.1,metalness:0.8,emissive:[0xFF6B00,0xFF8C00,0xFFAA00,0xFFCC00,0xFF5500][i],emissiveIntensity:0.3}));
+    orb.position.set(7+Math.cos(angle)*r,Math.sin(angle)*r,0);
+    g.add(orb);
+    orb.userData={orbitCenter:{x:7,y:0},orbitR:r,orbitAngle:angle,orbitSpeed:0.4+i*0.05,ry:0.02};
+    // Tether line
+    const pts=[new THREE.Vector3(7,0,0),new THREE.Vector3(7+Math.cos(angle)*r,Math.sin(angle)*r,0)];
+    const lineGeo=new THREE.BufferGeometry().setFromPoints(pts);
+    const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:ORANGE,transparent:true,opacity:0.2}));
+    g.add(line);
+  }
+  // Orbit ring
+  const orbRing=torus(3.5,0.025,8,80,new THREE.MeshStandardMaterial({color:ORANGE,transparent:true,opacity:0.25}));
+  orbRing.position.set(7,0,0);orbRing.rotation.x=Math.PI/2;g.add(orbRing);
+
+  // DNA helix effect
+  for(let i=0;i<30;i++){
+    const t=i/30;
+    const s=sphere(0.07,mats.glow);
+    s.position.set(10+Math.cos(t*Math.PI*4)*1.5,t*8-4,Math.sin(t*Math.PI*4)*1.5);
+    g.add(s);s.userData={helixT:t,helixPhase:0,helixSpeed:0.8};
+  }
+})();
+
+// ─── SLIDE 4: METAS — big 3d number blocks ───
+(()=>{
+  const g=slideGroups[4];
+  const vals=[4,472,2,109];
+  const cols=[0xFF6B00,0xFF9500,0xFFB800,0xFF4400];
+  vals.forEach((v,i)=>{
+    const col=cols[i];
+    const mat=new THREE.MeshStandardMaterial({color:col,roughness:0.1,metalness:0.85,emissive:col,emissiveIntensity:0.2});
+    // Stacked box as number representation
+    const bx=box(1.2,1.8,1.2,mat);
+    const xPos=[5,-1,8,2];
+    const yPos=[2,-1.5,2,-1.5];
+    bx.position.set(xPos[i],yPos[i],0);
+    g.add(bx);bx.userData={ry:rnd(.008,.016),float:i*1.2,floatSpeed:0.6};
+    // Glowing ring
+    const r=torus(1.2,0.04,8,40,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.2}));
+    r.position.copy(bx.position);r.rotation.x=Math.PI/2;g.add(r);r.userData={ry:0.02};
+    // Small satellite dots
+    for(let j=0;j<4;j++){
+      const d=sphere(0.08,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1}));
+      d.userData={satCenter:bx.position.clone(),satR:0.9,satAngle:j*Math.PI/2,satSpeed:0.8+i*0.1};
+      g.add(d);
+    }
+  });
+  // Exploding confetti particles
+  const confetti=makeParticles(200,14,0xFF6B00,0.1);g.add(confetti);
+  const confetti2=makeParticles(150,14,0xFFB800,0.08);g.add(confetti2);
+})();
+
+// ─── SLIDE 5: RESULTS ───
+(()=>{
+  const g=slideGroups[5];
+  // Trophy-like shape
+  const trophy=new THREE.Group();
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.5,1.8,32),
+    new THREE.MeshStandardMaterial({color:0xFFB800,roughness:0.05,metalness:0.95,emissive:0xFF8800,emissiveIntensity:0.2}));
+  trophy.add(cup);
+  const stem=cyl(0.18,0.18,0.6,16,new THREE.MeshStandardMaterial({color:0xFFD700,roughness:0.05,metalness:0.9}));
+  stem.position.y=-1.2;trophy.add(stem);
+  const base=cyl(0.7,0.8,0.25,32,new THREE.MeshStandardMaterial({color:0xFFB800,roughness:0.1,metalness:0.8}));
+  base.position.y=-1.62;trophy.add(base);
+  trophy.position.set(8,0,0);g.add(trophy);trophy.userData={ry:0.008,float:0,floatSpeed:0.5};
+
+  // Starburst lines
+  for(let i=0;i<24;i++){
+    const angle=i*Math.PI/12;
+    const pts=[new THREE.Vector3(0,0,0),new THREE.Vector3(Math.cos(angle)*5,Math.sin(angle)*5,0)];
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:0xFFB800,transparent:true,opacity:0.08}));
+    line.position.set(8,0,0);g.add(line);line.userData={ry:0.004};
+  }
+  // Sparks
+  const sparks=makeParticles(180,9,0xFFCC00,0.09);sparks.position.set(8,0,0);g.add(sparks);
+  // Green tree icon
+  const tree=new THREE.Group();
+  for(let i=0;i<3;i++){
+    const c=cone(0.8-i*0.1,0.9,16,mats.green);
+    c.position.y=i*0.55+0.3;tree.add(c);
+  }
+  const trunk=cyl(0.1,0.12,0.4,8,new THREE.MeshStandardMaterial({color:0x885533,roughness:0.8}));
+  trunk.position.y=-0.2;tree.add(trunk);
+  tree.position.set(6,-2.5,1);tree.userData={ry:0.01,float:1.5,floatSpeed:0.7};g.add(tree);
+})();
+
+// ─── SLIDE 6: BUDGET — pie/bar 3d shapes ───
+(()=>{
+  const g=slideGroups[6];
+  const vals=[37,23,17,12,6,5];
+  const cols=[0xFF6B00,0xFF8C00,0xFFAA00,0xFFCC00,0xFF5500,0xFF3300];
+  const labels=['Coffee Break','Equip Técnico','Dev App','Premiação','Deslocação','Marketing'];
+  let angle=0;
+  vals.forEach((v,i)=>{
+    const sweep=(v/100)*Math.PI*2;
+    const mid=angle+sweep/2;
+    // 3D pie wedge using cone
+    const mat=new THREE.MeshStandardMaterial({color:cols[i],roughness:0.15,metalness:0.7,emissive:cols[i],emissiveIntensity:0.1});
+    const wedge=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,0.5,32,1,false,angle,sweep),mat);
+    wedge.position.set(8,0,-2);wedge.rotation.x=Math.PI/2;
+    g.add(wedge);wedge.castShadow=true;
+    wedge.userData={pieHover:false,ry:0.004};
+    // Highlight ring for each segment
+    const dot=sphere(0.14,new THREE.MeshStandardMaterial({color:cols[i],emissive:cols[i],emissiveIntensity:1.5}));
+    dot.position.set(8+Math.cos(mid)*3.2,Math.sin(mid)*3.2,-2);g.add(dot);dot.userData={float:i,floatSpeed:0.6};
+    angle+=sweep;
+  });
+  // Pie ring outline
+  const pieRing=torus(2.52,0.04,8,80,mats.glow);
+  pieRing.position.set(8,0,-2);pieRing.rotation.x=Math.PI/2;g.add(pieRing);pieRing.userData={ry:0.005};
+  // Euro symbol sphere
+  const euroSph=sphere(0.8,new THREE.MeshStandardMaterial({color:0xFFD700,roughness:0.05,metalness:0.95,emissive:0xFF8800,emissiveIntensity:0.3}));
+  euroSph.position.set(8,0,-2);g.add(euroSph);euroSph.userData={ry:0.015,rx:0.008};
+})();
+
+// ─── CAMERA PATHS ───
+const camPositions=[
+  {x:0,y:0,z:18,lx:0,ly:0},
+  {x:-2,y:0,z:16,lx:0,ly:0},
+  {x:-2,y:0.5,z:15,lx:0,ly:0},
+  {x:-2,y:0,z:15,lx:0,ly:0},
+  {x:-2,y:0,z:16,lx:0,ly:0},
+  {x:-2,y:0,z:15,lx:0,ly:0},
+  {x:-2,y:0,z:15,lx:0,ly:0},
+];
+
+// ─── SLIDE MANAGEMENT ───
+let current=0,TOTAL=7,animating=false;
+
+// Build dots
+const dw=document.getElementById('dotswrap');
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('div');
+  d.className='ndot'+(i===0?' on':'');
+  d.onclick=()=>goTo(i);
+  dw.appendChild(d);
+}
+
+let camTarget=camPositions[0];
+let countTimers=[];
+
+function stopCounters(){countTimers.forEach(clearInterval);countTimers=[];}
+
+function startCounters(slideEl){
+  slideEl.querySelectorAll('[data-target]').forEach(el=>{
+    const target=+el.getAttribute('data-target');
+    let val=0;
+    const duration=1400;
+    const steps=60;
+    const inc=target/steps;
+    const timer=setInterval(()=>{
+      val=Math.min(val+inc,target);
+      el.textContent=Math.round(val);
+      if(val>=target)clearInterval(timer);
+    },duration/steps);
+    countTimers.push(timer);
+  });
+}
+
+function animateBudgetBars(slideEl){
+  setTimeout(()=>{
+    slideEl.querySelectorAll('.bi-fill').forEach(b=>{
+      b.style.width=(b.dataset.w||0)+'%';
+    });
+  },400);
+}
+
+function goTo(n){
+  if(animating||n===current)return;
+  animating=true;
+  stopCounters();
+  // Reset budget bars
+  document.querySelectorAll('.bi-fill').forEach(b=>b.style.width='0%');
+
+  document.getElementById('s'+(current)).classList.remove('active');
+  current=n;
+  const newSlide=document.getElementById('s'+current);
+  newSlide.classList.add('active');
+  camTarget=camPositions[n];
+
+  // Show groups
+  slideGroups.forEach((g,i)=>{g.visible=(i===n);});
+
+  startCounters(newSlide);
+  if(current===6)animateBudgetBars(newSlide);
+
+  document.getElementById('progress-fill').style.width=((current+1)/TOTAL*100)+'%';
+  document.getElementById('nctr').textContent=(current+1)+' / '+TOTAL;
+  document.getElementById('prevBtn').disabled=current===0;
+  document.getElementById('nextBtn').disabled=current===TOTAL-1;
+  document.querySelectorAll('.ndot').forEach((d,i)=>d.classList.toggle('on',i===current));
+
+  // Trigger particle burst on certain slides
+  if(n===1||n===4){burstParticles(n);}
+
+  setTimeout(()=>animating=false,500);
+}
+function next(){if(current<TOTAL-1)goTo(current+1);}
+function prev(){if(current>0)goTo(current-1);}
+
+// Init slide visibility
+slideGroups.forEach((g,i)=>{g.visible=(i===0);});
+startCounters(document.getElementById('s0'));
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')next();
+  if(e.key==='ArrowLeft')prev();
+});
+// touch
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
+document.addEventListener('touchend',e=>{const dx=tx-e.changedTouches[0].clientX;if(Math.abs(dx)>60){dx>0?next():prev();}});
+
+// ─── BURST PARTICLES ───
+function burstParticles(slideIdx){
+  const burst=makeParticles(100,1,0xFF6B00,0.12);
+  burst.position.set(rnd(3,9),rnd(-3,3),0);
+  slideGroups[slideIdx].add(burst);
+  let frame=0;
+  const bv=burst.userData.vel;
+  const expand=setInterval(()=>{
+    const pp=burst.geometry.attributes.position.array;
+    for(let i=0;i<100;i++){
+      pp[i*3]+=bv[i].x*3;pp[i*3+1]+=bv[i].y*3;pp[i*3+2]+=bv[i].z*3;
+    }
+    burst.geometry.attributes.position.needsUpdate=true;
+    burst.material.opacity-=0.015;
+    if(burst.material.opacity<=0){clearInterval(expand);slideGroups[slideIdx].remove(burst);}
+  },16);
+}
+
+// ─── MAIN LOOP ───
+const clock=new THREE.Clock();
+let t=0;
+
+function lerp(a,b,f){return a+(b-a)*f;}
+
+function animateGroup(g){
+  g.children.forEach(obj=>{
+    if(!obj.userData)return;
+    const u=obj.userData;
+    if(u.rx)obj.rotation.x+=u.rx;
+    if(u.ry)obj.rotation.y+=u.ry;
+    if(u.rz)obj.rotation.z+=u.rz;
+    if(u.float!==undefined)obj.position.y+=(Math.sin(t*u.floatSpeed+u.float)*0.006);
+    if(u.orbit&&u.orbitR){
+      u.orbitAngle+=u.orbitSpeed*0.016;
+      obj.position.x=u.orbitX+Math.cos(u.orbitAngle)*u.orbitR;
+      obj.position.y=u.orbitY+Math.sin(u.orbitAngle)*u.orbitR;
+    }
+    if(u.orbitCenter){
+      u.orbitAngle+=u.orbitSpeed*0.012;
+      obj.position.x=u.orbitCenter.x+Math.cos(u.orbitAngle)*u.orbitR;
+      obj.position.y=u.orbitCenter.y+Math.sin(u.orbitAngle)*u.orbitR;
+    }
+    if(u.satCenter){
+      u.satAngle+=u.satSpeed*0.015;
+      obj.position.x=u.satCenter.x+Math.cos(u.satAngle)*u.satR;
+      obj.position.y=u.satCenter.y+Math.sin(u.satAngle)*u.satR;
+    }
+    if(u.helixT!==undefined){
+      u.helixPhase+=u.helixSpeed*0.016;
+      const ht=u.helixT;
+      obj.position.x=10+Math.cos(ht*Math.PI*4+u.helixPhase)*1.5;
+      obj.position.z=Math.sin(ht*Math.PI*4+u.helixPhase)*1.5;
+    }
+    // Animate particles
+    if(obj.isPoints&&u.vel){
+      const pp=obj.geometry.attributes.position.array;
+      const cnt=u.count;
+      for(let i=0;i<cnt;i++){
+        pp[i*3]+=u.vel[i].x;pp[i*3+1]+=u.vel[i].y;pp[i*3+2]+=u.vel[i].z;
+        if(Math.abs(pp[i*3])>20){u.vel[i].x*=-1;}
+        if(Math.abs(pp[i*3+1])>10){u.vel[i].y*=-1;}
+        if(Math.abs(pp[i*3+2])>12){u.vel[i].z*=-1;}
+      }
+      obj.geometry.attributes.position.needsUpdate=true;
+    }
+  });
+}
+
+function render(){
+  requestAnimationFrame(render);
+  t=clock.getElapsedTime();
+
+  // Camera smooth follow
+  camera.position.x=lerp(camera.position.x,camTarget.x,0.04);
+  camera.position.y=lerp(camera.position.y,camTarget.y,0.04);
+  camera.position.z=lerp(camera.position.z,camTarget.z,0.04);
+  camera.lookAt(lerp(camera.position.x*0.3,camTarget.lx,0.05),camTarget.ly,0);
+
+  // Animate current slide
+  animateGroup(slideGroups[current]);
+
+  // BG particles
+  [bgParticles,bgParticles2].forEach(pts=>{
+    const pp=pts.geometry.attributes.position.array;
+    const vl=pts.userData.vel;
+    for(let i=0;i<pts.userData.count;i++){
+      pp[i*3]+=vl[i].x;pp[i*3+1]+=vl[i].y;pp[i*3+2]+=vl[i].z;
+      if(Math.abs(pp[i*3])>26){vl[i].x*=-1;}
+      if(pp[i*3+1]>15){pp[i*3+1]=-12;}
+      if(Math.abs(pp[i*3+2])>20){vl[i].z*=-1;}
+    }
+    pts.geometry.attributes.position.needsUpdate=true;
+  });
+
+  // Dynamic lighting
+  rim.position.x=-8+Math.sin(t*0.3)*3;
+  rim.position.z=-4+Math.cos(t*0.25)*3;
+  rim.intensity=5+Math.sin(t*1.5)*1.5;
+  fill.position.x=8+Math.cos(t*0.2)*2;
+  fill.intensity=2.5+Math.sin(t*0.8)*0.8;
+
+  // Grid scroll illusion
+  grid.position.z=(t*0.8)%2;
+
+  renderer.render(scene,camera);
+}
+render();
+
+window.addEventListener('resize',()=>{
+  const w=window.innerWidth,h=window.innerHeight;
+  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>
